@@ -1,0 +1,44 @@
+name: Maratona do Rio 2027 — Monitor de Inscrições
+
+on:
+  schedule:
+    # A cada 15 minutos entre 8h e 22h (horário de Brasília = 11h-01h UTC)
+    # Cron no GitHub Actions usa UTC
+    - cron: "0,15,30,45 11-23 * * *"
+    - cron: "0,15,30,45 0 * * *"
+  workflow_dispatch:
+    inputs:
+      send_heartbeat:
+        description: "Enviar email de heartbeat (true/false)"
+        required: false
+        default: "false"
+
+jobs:
+  monitor:
+    name: Verificar inscrições MDR 2027
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Instalar dependências Python
+        run: pip install requests beautifulsoup4 playwright
+
+      - name: Instalar Playwright Chromium
+        run: playwright install chromium && playwright install-deps chromium
+
+      - name: Executar monitor
+        env:
+          GMAIL_USER:     ${{ secrets.GMAIL_USER }}
+          GMAIL_PASS:     ${{ secrets.GMAIL_PASS }}
+          NOTIFY_EMAIL:   ${{ secrets.NOTIFY_EMAIL }}
+          SEND_HEARTBEAT: ${{ github.event.inputs.send_heartbeat || 'false' }}
+        run: python monitor.py
