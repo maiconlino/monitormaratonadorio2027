@@ -2,10 +2,9 @@ name: Maratona do Rio 2027 — Monitor de Inscrições
 
 on:
   schedule:
-    # A cada 15 minutos entre 8h e 22h (horário de Brasília = 11h-01h UTC)
+    # 6x por dia nos horários de Brasília: 8h, 12h, 16h, 20h (UTC 11,15,19,23) + 00h e 4h BRT (UTC 3,7)
     # Cron no GitHub Actions usa UTC
-    - cron: "0,15,30,45 11-23 * * *"
-    - cron: "0,15,30,45 0 * * *"
+    - cron: "0 3,7,11,15,19,23 * * *"
   workflow_dispatch:
     inputs:
       send_heartbeat:
